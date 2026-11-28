@@ -124,6 +124,18 @@ Exit codes of `install` and `uninstall`: 0 done, 1 refused (nothing changed), 2 
 part-way (run the same command again to finish; for `install` also: the files are in place but
 the timer is not as asked).
 
+## For tools that use it
+
+- A tool that shows the numbers to a person (a status line) runs `claude-usage get --refresh`
+  each time it draws. `get` reads only the cached numbers, and `--refresh` starts a fetch only when
+  one is due (it never waits for it), so calling it on every draw is cheap.
+- An installer that bundles `claude-usage` passes `--no-timer` only on a fresh install
+  (`claude-usage install --status` exits 1). On an upgrade it runs `install` without a timer
+  flag, which keeps the choice the user made.
+- Pin the release tarball's sha256 in the installer and check it before extracting:
+  `SHA256SUMS` is inside the tarball, so it cannot vouch for the tarball itself.
+  `gh attestation verify` (see Install) is an extra check where `gh` is available.
+
 ## Security
 
 - The OAuth token is read from Claude Code's credentials file at fetch time and given to curl
@@ -163,6 +175,9 @@ scripts/key-names.sh [--go]      # once, by the maintainer: the endpoint's key n
 tools/install-hooks.sh           # once per clone: privacy hooks for commit and push
 scripts/cargo --down             # remove the build image and the crate cache
 ```
+
+Run `scripts/cargo fetch` once on a fresh clone or machine: builds run offline, and with an
+empty crate cache they fail with ``no matching package named `libc` found``.
 
 `scripts/cargo` runs each cargo command in a new container: your uid, no network, the source
 read-only and `.git` hidden, a fresh `CARGO_HOME`, the toolchain pinned, memory and processes
