@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+- README: a section for tools that use `claude-usage` (call `get --refresh`; an installer passes
+  `--no-timer` on a fresh install only; pin the tarball's sha256), and run `scripts/cargo fetch`
+  once on a fresh clone.
+
 ## [0.1.4] - 2026-11-24
 
 ### Fixed
